@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Teatral</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>🎭 Control Teatral - Edición Directa y Carga Masiva</h1>
+    <p>Edita nombres y personajes en cualquier momento directamente desde la lista</p>
+  </header>
+
+  <div class="container">
+    <div class="class-bar">
+      <div class="class-selector-group">
+        <label for="select-clase-activa"><strong>Clase Activa:</strong></label>
+        <select id="select-clase-activa" onchange="cambiarClaseActiva(this.value)"></select>
+        <button class="btn" onclick="crearNuevaClase()">➕ Crear Nueva Clase</button>
+      </div>
+      <div>
+        <button class="btn btn-save" onclick="guardarTodoManual()">💾 Guardar Cambios</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('grupos-tab', this)">👥 Estudiantes y Grupos</button>
+      <button class="tab-btn" onclick="switchTab('checklist-tab', this)">⚙️ Configurar Checklist Individual</button>
+      <button class="tab-btn" onclick="switchTab('aspectos-grupo-tab', this)">⚙️ Configurar Aspectos de Grupo</button>
+      <button class="tab-btn" onclick="switchTab('eval-tab', this)">📝 Evaluación y Ensayos</button>
+    </div>
+
+    <!-- TAB 1: GESTIÓN DE ESTUDIANTES Y GRUPOS -->
+    <div id="grupos-tab" class="tab-content active">
+      <div class="header-actions">
+        <h2 id="titulo-banco-clase">Banco de Datos de la Clase</h2>
+        <div>
+          <input type="file" id="csv-input" accept=".csv" style="display: none;" onchange="importCSV(event)">
+          <button class="btn btn-secondary" onclick="document.getElementById('csv-input').click()">📂 Cargar Lista CSV</button>
+        </div>
+      </div>
+
+      <!-- CARGA MASIVA DE ESTUDIANTES -->
+      <div class="management-panel" style="background:#eef2ff; border-color:#c7d2fe;">
+        <h3 style="color:#1e40af; margin-bottom:8px;">📋 Carga Masiva de Estudiantes (Copiar y Pegar)</h3>
+        <p style="font-size:0.85rem; color:#475569; margin-bottom:10px;">
+          Pega abajo la lista de estudiantes (un nombre por línea). Si tienes el personaje, sepáralo con coma o tabulación.
+        </p>
+        <textarea id="texto-masivo-estudiantes" rows="3" placeholder="Ejemplo:
+María López
+Juan Pérez, Romeo
+Ana García, Julieta"></textarea>
+        <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+          <button class="btn" style="background:#2563eb;" onclick="procesarCargaMasiva()">⚡ Cargar Estudiantes</button>
+        </div>
+      </div>
+
+      <div class="management-panel">
+        <h3>➕ Altas Individuales y Bajas</h3>
+        <div class="management-grid">
+          <div>
+            <label style="font-size:0.85rem; font-weight:bold;">Agregar Un Estudiante:</label>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <input type="text" id="nuevo-est-nombre" placeholder="Nombre completo">
+              <input type="text" id="nuevo-est-personaje" placeholder="Personaje">
+              <button class="btn" onclick="crearEstudianteManual()">➕ Agregar</button>
+            </div>
+          </div>
+
+          <div>
+            <label style="font-size:0.85rem; font-weight:bold;">Eliminar Estudiante:</label>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <select id="select-eliminar-estudiante"></select>
+              <button class="btn btn-danger" onclick="eliminarEstudianteSeleccionado()">🗑️ Eliminar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="background:#e2e8f0;">
+        <input type="text" id="nuevo-grupo-nombre" placeholder="Nombre del Grupo (Ej. Grupo 1 - Escena Bosque)">
+        <button class="btn" onclick="crearGrupo()">➕ Crear Grupo</button>
+      </div>
+
+      <p style="font-size:0.85rem; color:#64748b; margin-bottom:10px;">
+        💡 <strong>Tip:</strong> Haz clic en el nombre o personaje de cualquier estudiante para **editarlo en tiempo real**. Usa el icono ☰ para arrastrarlo a un grupo.
+      </p>
+
+      <div class="drag-container">
+        <div>
+          <h3>Estudiantes Sin Grupo</h3>
+          <div id="pool-estudiantes" class="dropzone" data-grupo="Sin Grupo" ondragover="allowDrop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)" ondrop="drop(event)"></div>
+        </div>
+        <div>
+          <h3>Grupos Creados</h3>
+          <div id="contenedor-grupos"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CONFIGURACIÓN DE CHECKLIST INDIVIDUAL -->
+    <div id="checklist-tab" class="tab-content">
+      <div class="header-actions">
+        <h2>⚙️ Personalización del Checklist Individual</h2>
+        <button class="btn btn-secondary" onclick="agregarNuevoCriterio()">➕ Añadir Criterio Individual</button>
+      </div>
+      <p style="margin-bottom:15px; color:#64748b; font-size:0.9rem;">
+        Edita, añade o arrastra el icono (☰) para cambiar el orden de los criterios.
+      </p>
+      <div id="contenedor-editor-checklist"></div>
+    </div>
+
+    <!-- TAB 3: CONFIGURACIÓN DE ASPECTOS DEL GRUPO -->
+    <div id="aspectos-grupo-tab" class="tab-content">
+      <div class="header-actions">
+        <h2>⚙️ Personalización de Aspectos Colectivos del Grupo</h2>
+        <button class="btn btn-secondary" onclick="agregarNuevoAspectoGrupo()">➕ Añadir Aspecto de Grupo</button>
+      </div>
+      <p style="margin-bottom:15px; color:#64748b; font-size:0.9rem;">
+        Define los ítems generales que se evalúan a nivel de grupo.
+      </p>
+      <div id="contenedor-editor-aspectos-grupo"></div>
+    </div>
+
+    <!-- TAB 4: EVALUACIÓN -->
+    <div id="eval-tab" class="tab-content">
+      <div class="header-actions">
+        <h2>Panel de Evaluación Completa por Grupo</h2>
+      </div>
+      <div id="panel-evaluacion-grupos"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
